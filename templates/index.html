@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt | Smart Lost and Found{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <p class="section-label">Lost something?</p>
+                <h1>FindIt helps people return lost items faster.</h1>
+                <p class="hero-text">Report lost or found items, explore community reports, and get simple match suggestions based on item details.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-dark btn-lg">Login</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="match-preview">
+                    <div class="preview-header">
+                        <span>Possible Match</span>
+                        <strong>87%</strong>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-icon">LW</div>
+                        <div>
+                            <h2>Black Wallet</h2>
+                            <p>Lost near library</p>
+                        </div>
+                    </div>
+                    <div class="item-row">
+                        <div class="item-icon found">FW</div>
+                        <div>
+                            <h2>Black Wallet</h2>
+                            <p>Found near main gate</p>
+                        </div>
+                    </div>
+                    <div class="score-bar">
+                        <span></span>
+                    </div>
+                    <p class="small text-muted mb-0">Category, color, keywords, location and date are compared.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <span>1</span>
+                    <h2>Report</h2>
+                    <p>Add the item name, category, color, place and date.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <span>2</span>
+                    <h2>Search</h2>
+                    <p>Browse existing lost and found reports from one place.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <span>3</span>
+                    <h2>Match</h2>
+                    <p>See possible matches with a simple confidence score.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

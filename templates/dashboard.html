@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | FindIt{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <p class="section-label">Dashboard</p>
+                <h1>Your FindIt activity</h1>
+            </div>
+            <a href="#" class="btn btn-primary">Report Item</a>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Active Reports</span>
+                    <strong>0</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Possible Matches</span>
+                    <strong>0</strong>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Resolved Items</span>
+                    <strong>0</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-panel">
+            <h2>No reports yet</h2>
+            <p>After login and database connection are added, your lost and found item reports will appear here.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
