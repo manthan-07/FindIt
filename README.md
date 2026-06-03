@@ -6,6 +6,8 @@ Users will be able to report lost items, report found items, search reports and 
 
 ## How to Run
 
+Create the MySQL database and tables using `database.sql`, then update `.env` with your MySQL username and password.
+
 Install the required packages:
 
 ```bash
@@ -34,3 +36,13 @@ templates/
 static/
 requirements.txt
 ```
+
+## Pages Added
+
+- Home
+- Register
+- Login
+- Dashboard
+- Report Item
+- Explore Reports
+- Item Details

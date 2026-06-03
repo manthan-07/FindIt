@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.item_name }} | FindIt{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <a href="{{ url_for('explore') }}" class="back-link">Back to explore</a>
+
+        <div class="details-panel">
+            <div>
+                {% if item.image %}
+                    <img class="details-image" src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.item_name }}">
+                {% else %}
+                    <div class="details-placeholder">{{ item.type }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <span class="badge text-bg-{{ 'danger' if item.type == 'lost' else 'success' }}">{{ item.type }}</span>
+                <h1>{{ item.item_name }}</h1>
+                <p class="details-description">{{ item.description or "No description added." }}</p>
+
+                <div class="details-grid">
+                    <div><span>Category</span><strong>{{ item.category }}</strong></div>
+                    <div><span>Color</span><strong>{{ item.color or "Not added" }}</strong></div>
+                    <div><span>Brand</span><strong>{{ item.brand or "Not added" }}</strong></div>
+                    <div><span>Date</span><strong>{{ item.item_date }}</strong></div>
+                    <div><span>Location</span><strong>{{ item.location }}</strong></div>
+                    <div><span>Reported by</span><strong>{{ item.reporter_name }}</strong></div>
+                    <div><span>Status</span><strong>{{ item.status }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

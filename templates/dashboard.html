@@ -10,14 +10,14 @@
                 <p class="section-label">Dashboard</p>
                 <h1>Your FindIt activity</h1>
             </div>
-            <a href="#" class="btn btn-primary">Report Item</a>
+            <a href="{{ url_for('report_item') }}" class="btn btn-primary">Report Item</a>
         </div>
 
         <div class="row g-4 mb-4">
             <div class="col-md-4">
                 <div class="stat-card">
                     <span>Active Reports</span>
-                    <strong>0</strong>
+                    <strong>{{ active_reports }}</strong>
                 </div>
             </div>
             <div class="col-md-4">
@@ -29,15 +29,31 @@
             <div class="col-md-4">
                 <div class="stat-card">
                     <span>Resolved Items</span>
-                    <strong>0</strong>
+                    <strong>{{ resolved_reports }}</strong>
                 </div>
             </div>
         </div>
 
-        <div class="empty-panel">
-            <h2>No reports yet</h2>
-            <p>After login and database connection are added, your lost and found item reports will appear here.</p>
-        </div>
+        {% if recent_items %}
+            <div class="list-panel">
+                <h2>Your recent reports</h2>
+                {% for item in recent_items %}
+                    <a class="report-list-item" href="{{ url_for('item_details', item_id=item.id) }}">
+                        <div>
+                            <span class="badge text-bg-{{ 'danger' if item.type == 'lost' else 'success' }}">{{ item.type }}</span>
+                            <h3>{{ item.item_name }}</h3>
+                            <p>{{ item.location }} | {{ item.item_date }}</p>
+                        </div>
+                        <span>{{ item.status }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-panel">
+                <h2>No reports yet</h2>
+                <p>Your lost and found item reports will appear here after you add them.</p>
+            </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

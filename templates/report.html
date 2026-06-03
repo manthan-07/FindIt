@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Report Item | FindIt{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="form-panel">
+            <p class="section-label">New Report</p>
+            <h1>Report a lost or found item</h1>
+            <p class="text-muted">Add clear details so FindIt can help connect similar reports later.</p>
+
+            <form method="post" enctype="multipart/form-data" class="mt-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Report type</label>
+                        <select name="type" class="form-select" required>
+                            <option value="">Choose type</option>
+                            <option value="lost">Lost Item</option>
+                            <option value="found">Found Item</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Item name</label>
+                        <input type="text" name="item_name" class="form-control" placeholder="Black wallet" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category</label>
+                        <input type="text" name="category" class="form-control" placeholder="Wallet, phone, bag" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Color</label>
+                        <input type="text" name="color" class="form-control" placeholder="Black">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Brand</label>
+                        <input type="text" name="brand" class="form-control" placeholder="Optional">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="item_date" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="Library, main gate, bus stop" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="Add useful details"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Image</label>
+                        <input type="file" name="image" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary mt-4" type="submit">Save Report</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Reports | FindIt{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <p class="section-label">Explore</p>
+                <h1>Lost and found reports</h1>
+            </div>
+            <a href="{{ url_for('report_item') }}" class="btn btn-primary">Report Item</a>
+        </div>
+
+        <form class="search-panel" method="get">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search item, description or location">
+                </div>
+                <div class="col-md-3">
+                    <select name="type" class="form-select">
+                        <option value="">All types</option>
+                        <option value="lost" {% if item_type == "lost" %}selected{% endif %}>Lost</option>
+                        <option value="found" {% if item_type == "found" %}selected{% endif %}>Found</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="category" value="{{ category }}" class="form-control" placeholder="Category">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button class="btn btn-primary">Go</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4 mt-2">
+            {% for item in items %}
+                <div class="col-md-6 col-lg-4">
+                    <a class="item-card" href="{{ url_for('item_details', item_id=item.id) }}">
+                        {% if item.image %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.item_name }}">
+                        {% else %}
+                            <div class="image-placeholder">{{ item.type }}</div>
+                        {% endif %}
+                        <div class="item-card-body">
+                            <span class="badge text-bg-{{ 'danger' if item.type == 'lost' else 'success' }}">{{ item.type }}</span>
+                            <h2>{{ item.item_name }}</h2>
+                            <p>{{ item.location }}</p>
+                            <small>{{ item.category }} | {{ item.item_date }}</small>
+                        </div>
+                    </a>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="empty-panel">
+                        <h2>No reports found</h2>
+                        <p>Try changing your search filters or add a new item report.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
