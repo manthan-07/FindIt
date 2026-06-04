@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Matches | FindIt{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <p class="section-label">Matches</p>
+                <h1>Possible item matches</h1>
+            </div>
+            <a href="{{ url_for('report_item') }}" class="btn btn-primary">Report Item</a>
+        </div>
+
+        <div class="row g-4">
+            {% for match in item_matches %}
+                <div class="col-lg-6">
+                    <div class="match-card">
+                        <div class="match-card-header">
+                            <span>{{ match.match_status }}</span>
+                            <strong>{{ match.match_score|round|int }}% Match</strong>
+                        </div>
+
+                        <div class="match-pair">
+                            <div class="match-item">
+                                {% if match.lost_image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + match.lost_image) }}" alt="{{ match.lost_name }}">
+                                {% else %}
+                                    <div class="match-placeholder lost">Lost</div>
+                                {% endif %}
+                                <div>
+                                    <span class="badge text-bg-danger">lost</span>
+                                    <h2>{{ match.lost_name }}</h2>
+                                    <p>{{ match.lost_location }}</p>
+                                    <small>{{ match.lost_category }} | {{ match.lost_date }}</small>
+                                </div>
+                            </div>
+
+                            <div class="match-item">
+                                {% if match.found_image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + match.found_image) }}" alt="{{ match.found_name }}">
+                                {% else %}
+                                    <div class="match-placeholder found">Found</div>
+                                {% endif %}
+                                <div>
+                                    <span class="badge text-bg-success">found</span>
+                                    <h2>{{ match.found_name }}</h2>
+                                    <p>{{ match.found_location }}</p>
+                                    <small>{{ match.found_category }} | {{ match.found_date }}</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="match-reasons">
+                            <span>Category: {{ match.lost_category }} / {{ match.found_category }}</span>
+                            <span>Color: {{ match.lost_color or "not added" }} / {{ match.found_color or "not added" }}</span>
+                            <span>Brand: {{ match.lost_brand or "not added" }} / {{ match.found_brand or "not added" }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="empty-panel">
+                        <h2>No matches yet</h2>
+                        <p>Matches will appear here when a lost report and a found report are similar enough.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

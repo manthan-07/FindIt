@@ -46,3 +46,17 @@ requirements.txt
 - Report Item
 - Explore Reports
 - Item Details
+- Matches
+
+## Matching Logic
+
+When a new lost or found item is reported, FindIt compares it with opposite-type active reports.
+
+The score uses:
+
+- Category match
+- Color match
+- Brand match
+- Keyword similarity
+- Location similarity
+- Date proximity

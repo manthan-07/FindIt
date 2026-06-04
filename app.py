@@ -1,5 +1,7 @@
 import os
+import re
 import uuid
+from datetime import date
 from functools import wraps
 
 import mysql.connector
@@ -43,6 +45,111 @@ def add_user_to_templates():
 def allowed_file(filename):
     allowed_extensions = {"png", "jpg", "jpeg", "webp"}
     return "." in filename and filename.rsplit(".", 1)[1].lower() in allowed_extensions
+
+
+def clean_text(value):
+    return str(value or "").strip().lower()
+
+
+def get_words(*values):
+    text = " ".join(clean_text(value) for value in values)
+    return set(re.findall(r"[a-z0-9]+", text))
+
+
+def similarity_score(words_one, words_two):
+    if not words_one or not words_two:
+        return 0
+    common_words = words_one.intersection(words_two)
+    total_words = words_one.union(words_two)
+    return len(common_words) / len(total_words)
+
+
+def date_score(first_date, second_date):
+    if not first_date or not second_date:
+        return 0
+
+    if not isinstance(first_date, date) or not isinstance(second_date, date):
+        return 0
+
+    days_apart = abs((first_date - second_date).days)
+
+    if days_apart <= 3:
+        return 5
+    if days_apart <= 7:
+        return 3
+    if days_apart <= 14:
+        return 2
+    return 0
+
+
+def calculate_match_score(lost_item, found_item):
+    score = 0
+
+    if clean_text(lost_item["category"]) == clean_text(found_item["category"]):
+        score += 30
+
+    if clean_text(lost_item["color"]) and clean_text(lost_item["color"]) == clean_text(found_item["color"]):
+        score += 20
+
+    if clean_text(lost_item["brand"]) and clean_text(lost_item["brand"]) == clean_text(found_item["brand"]):
+        score += 15
+
+    lost_words = get_words(lost_item["item_name"], lost_item["description"])
+    found_words = get_words(found_item["item_name"], found_item["description"])
+    score += round(similarity_score(lost_words, found_words) * 20)
+
+    lost_location_words = get_words(lost_item["location"])
+    found_location_words = get_words(found_item["location"])
+    score += round(similarity_score(lost_location_words, found_location_words) * 10)
+
+    score += date_score(lost_item["item_date"], found_item["item_date"])
+
+    return min(score, 100)
+
+
+def generate_matches_for_item(item_id, connection):
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM items WHERE id = %s", (item_id,))
+    new_item = cursor.fetchone()
+
+    if not new_item:
+        cursor.close()
+        return 0
+
+    opposite_type = "found" if new_item["type"] == "lost" else "lost"
+    cursor.execute(
+        "SELECT * FROM items WHERE type = %s AND status = 'active' AND id != %s",
+        (opposite_type, item_id),
+    )
+    opposite_items = cursor.fetchall()
+
+    saved_matches = 0
+
+    for opposite_item in opposite_items:
+        if new_item["type"] == "lost":
+            lost_item = new_item
+            found_item = opposite_item
+        else:
+            lost_item = opposite_item
+            found_item = new_item
+
+        match_score = calculate_match_score(lost_item, found_item)
+
+        if match_score >= 50:
+            cursor.execute(
+                """
+                INSERT INTO matches (lost_item_id, found_item_id, match_score)
+                VALUES (%s, %s, %s)
+                ON DUPLICATE KEY UPDATE
+                    match_score = VALUES(match_score),
+                    match_status = 'pending'
+                """,
+                (lost_item["id"], found_item["id"], match_score),
+            )
+            saved_matches += 1
+
+    cursor.close()
+    return saved_matches
 
 
 @app.route("/")
@@ -145,6 +252,19 @@ def dashboard():
     resolved_reports = cursor.fetchone()["total"]
 
     cursor.execute(
+        """
+        SELECT COUNT(*) AS total
+        FROM matches
+        JOIN items AS lost ON matches.lost_item_id = lost.id
+        JOIN items AS found ON matches.found_item_id = found.id
+        WHERE matches.match_status = 'pending'
+        AND (lost.user_id = %s OR found.user_id = %s)
+        """,
+        (session["user_id"], session["user_id"]),
+    )
+    possible_matches = cursor.fetchone()["total"]
+
+    cursor.execute(
         "SELECT * FROM items WHERE user_id = %s ORDER BY created_at DESC LIMIT 5",
         (session["user_id"],),
     )
@@ -157,6 +277,7 @@ def dashboard():
         "dashboard.html",
         active_reports=active_reports,
         resolved_reports=resolved_reports,
+        possible_matches=possible_matches,
         recent_items=recent_items,
     )
 
@@ -210,11 +331,16 @@ def report_item():
                 image_name,
             ),
         )
+        item_id = cursor.lastrowid
+        saved_matches = generate_matches_for_item(item_id, connection)
         connection.commit()
         cursor.close()
         connection.close()
 
-        flash("Item report added successfully.", "success")
+        if saved_matches:
+            flash(f"Item report added successfully. {saved_matches} possible match found.", "success")
+        else:
+            flash("Item report added successfully.", "success")
         return redirect(url_for("dashboard"))
 
     return render_template("report.html")
@@ -276,6 +402,44 @@ def item_details(item_id):
         return redirect(url_for("explore"))
 
     return render_template("item_details.html", item=item)
+
+
+@app.route("/matches")
+@login_required
+def matches():
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(
+        """
+        SELECT
+            matches.*,
+            lost.item_name AS lost_name,
+            lost.category AS lost_category,
+            lost.color AS lost_color,
+            lost.brand AS lost_brand,
+            lost.location AS lost_location,
+            lost.item_date AS lost_date,
+            lost.image AS lost_image,
+            found.item_name AS found_name,
+            found.category AS found_category,
+            found.color AS found_color,
+            found.brand AS found_brand,
+            found.location AS found_location,
+            found.item_date AS found_date,
+            found.image AS found_image
+        FROM matches
+        JOIN items AS lost ON matches.lost_item_id = lost.id
+        JOIN items AS found ON matches.found_item_id = found.id
+        WHERE lost.user_id = %s OR found.user_id = %s
+        ORDER BY matches.match_score DESC, matches.created_at DESC
+        """,
+        (session["user_id"], session["user_id"]),
+    )
+    item_matches = cursor.fetchall()
+    cursor.close()
+    connection.close()
+
+    return render_template("matches.html", item_matches=item_matches)
 
 
 if __name__ == "__main__":

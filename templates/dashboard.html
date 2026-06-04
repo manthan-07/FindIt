@@ -21,10 +21,10 @@
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="stat-card">
+                <a class="stat-card stat-link" href="{{ url_for('matches') }}">
                     <span>Possible Matches</span>
-                    <strong>0</strong>
-                </div>
+                    <strong>{{ possible_matches }}</strong>
+                </a>
             </div>
             <div class="col-md-4">
                 <div class="stat-card">
